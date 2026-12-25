@@ -1,0 +1,51 @@
+name: 'F Labs EU AI Act & EmpCo Compliance Auditor'
+description: 'Zero-dependency CI/CD pre-screening for EU AI Act Article 50 (AI transparency) and EU EmpCo Directive 2024/825 (anti-greenwashing).'
+author: 'F Labs'
+branding:
+  icon: 'check-circle'
+  color: 'yellow'
+
+inputs:
+  url:
+    description: 'Public website URL to audit (leave empty if using html-path)'
+    required: false
+    default: ''
+  html-path:
+    description: 'Optional path to local HTML file (e.g., dist/index.html)'
+    required: false
+    default: ''
+  min-score:
+    description: 'Minimum compliance score (0-100) before failing (when fail-on-error is true)'
+    required: false
+    default: '70'
+  fail-on-error:
+    description: 'Fail workflow if score < min-score (true/false)'
+    required: false
+    default: 'false'
+
+outputs:
+  score:
+    description: 'Combined EU compliance score (0-100)'
+    value: ${{ steps.audit.outputs.score }}
+  grade:
+    description: 'Letter grade (A-F)'
+    value: ${{ steps.audit.outputs.grade }}
+  risk-level:
+    description: 'Risk level (low/medium/high/critical)'
+    value: ${{ steps.audit.outputs.risk-level }}
+  issues-count:
+    description: 'Total compliance issues detected'
+    value: ${{ steps.audit.outputs.issues-count }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run F Labs EU Compliance Audit
+      id: audit
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_HTML_PATH: ${{ inputs.html-path }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+      run: python3 "${{ github.action_path }}/audit_eu_action.py"
